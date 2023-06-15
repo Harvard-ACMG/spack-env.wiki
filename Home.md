@@ -37,6 +37,6 @@ On this wiki we will document certain technical issues with Spack builds and how
 #            files = ["parallel", "niceload", "parcat", "sql"]
 #            filter_file(match, substitute, *files, **kwargs)
 ```
-The error is caused by Spack trying to manually edit the path to the `perl` executable from `#!/usr/bin/env perl` or `#!/usr/bin/perl` to the path where a Spack-built `perl` executable file may be found.
+The error is caused by Spack trying to manually edit the path to the `perl` executable from `#!/usr/bin/env perl` or `#!/usr/bin/perl` to where Spack *thinks* the `perl` executable may be found.
 
-However, in the `spack-env/*/packages.yaml` files, we specify that we wish to use `/usr/bin/perl` executable on Cannon instead of a Spack-built `perl`.  Thus, there is no need to edit the "shebang line" in build scripts or makefiles. Commenting out the `filter_sbang` function in `packages.py` fixes this error.
+However, in the `spack-env/*/packages.yaml` files, we specify that we wish to use the `/usr/bin/perl` executable on Cannon. Thus, there is no need to have Spack try to edit the path to the `perl` executable. Commenting out the `filter_sbang` function in `packages.py` as shown above fixes this error.
