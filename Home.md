@@ -14,4 +14,27 @@ On this wiki we will document certain technical issues with Spack builds and how
     depends_on("netcdf-fortran", when="+netcdf")
     #
 ```
-##
+
+## Error: Could not find perl in /usr/bin/bin
+
+**Problem:** The `parallel` (GNU parallel library) package fails because it is looking for `/usr/bin/bin/perl` instead of `/usr/bin/perl`.  
+
+**Solution:** Comment out these lines of code from `$SPACK_ROOT/var/spack/repos/builtin/packages/parallel/package.py`. 
+
+```python
+#    @run_before("install")
+#    def filter_sbang(self):
+#        """Run before install so that the standard Spack sbang install hook
+#        can fix up the path to the perl binary.
+#        """
+#        perl = self.spec["perl"].command
+#        print(f"----- bmy debug ---- {perl}")
+#        kwargs = {"ignore_absent": False, "backup": False, "string": False}
+#
+#        with working_dir("src"):
+#            match = "^#!/usr/bin/env perl|^#!/usr/bin/perl.*"
+#            substitute = "#!{perl}".format(perl=perl)
+#            files = ["parallel", "niceload", "parcat", "sql"]
+#            filter_file(match, substitute, *files, **kwargs)
+```
+The error is caused by Spack trying to manually edit the "shebang line", from either `#!/usr/bin/env perl` or `#!/usr/bin/perl` to something else.  This is necessary when using a Spack-built `perl` package.  However, we are using the onboard `/usr/bin/perl` executable, so this editing of the "shebang line" is not necessary.  Commenting out the `filter_sbang` function fixes the error and allows the build to proceed normally.
