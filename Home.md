@@ -37,4 +37,7 @@ On this wiki we will document certain technical issues with Spack builds and how
 #            files = ["parallel", "niceload", "parcat", "sql"]
 #            filter_file(match, substitute, *files, **kwargs)
 ```
-The error is caused by Spack trying to manually edit the "shebang line", from either `#!/usr/bin/env perl` or `#!/usr/bin/perl` to something else.  This is necessary when using a Spack-built `perl` package.  However, we are using the onboard `/usr/bin/perl` executable, so this editing of the "shebang line" is not necessary.  Commenting out the `filter_sbang` function fixes the error and allows the build to proceed normally.
+The error is caused by Spack trying to manually edit the "shebang line", from either `#!/usr/bin/env perl` or `#!/usr/bin/perl` to something else in some scripts that are used to build the `parallel` package.  Evidently, this is necessary when you are using a version of `perl` that is built by Spack. 
+
+In the `spack-env/*/packages.yaml` files, we specify that we wish to use `/usr/bin/perl` executable that is already on Cannon instead of a Spack-built `perl`.  Thus, there is no need to edit the "shebang line" in scripts that are needed to build the `parallel` package. 
+Commenting out the `filter_sbang` function in `packages.py` fixes this error.
